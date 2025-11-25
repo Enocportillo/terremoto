@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>System Security Alert</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #000;
+            color: #00ff00;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* Efecto de scanlines */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to bottom,
+                rgba(255,255,255,0) 50%,
+                rgba(0,0,0,0.2) 50%
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 999;
+        }
+        
+        .terminal {
+            padding: 20px;
+            height: 100vh;
+            background: #001100;
+        }
+        
+        .line {
+            margin-bottom: 8px;
+            text-shadow: 0 0 5px #00ff00;
+        }
+        
+        .prompt { color: #00ff00; }
+        .path { color: #00ffff; }
+        .command { color: #ffffff; }
+        .output { color: #00ff00; }
+        .warning { color: #ffff00; }
+        .critical { color: #ff0000; animation: blink 0.5s infinite; }
+        .success { color: #00ff00; }
+        
+        .progress-bar {
+            width: 300px;
+            height: 20px;
+            border: 1px solid #00ff00;
+            margin: 5px 0;
+            background: #000;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #00ff00;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        @keyframes blink { 
+            50% { opacity: 0; }
+        }
+        
+        .floating-window {
+            position: absolute;
+            border: 2px solid #ff0000;
+            background: #000;
+            padding: 15px;
+            box-shadow: 0 0 20px red;
+            animation: float 3s infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="scanlines"></div>
+    <div class="terminal" id="terminal"></div>
+
+    <script>
+        const terminal = document.getElementById('terminal');
+        let lineCount = 0;
+
+        function addLine(html, delay = 0) {
+            setTimeout(() => {
+                const line = document.createElement('div');
+                line.className = 'line';
+                line.innerHTML = html;
+                terminal.appendChild(line);
+                terminal.scrollTop = terminal.scrollHeight;
+                lineCount++;
+            }, delay);
+        }
+
+        function typeWriter(text, element, speed = 30, delay = 0) {
+            setTimeout(() => {
+                let i = 0;
+                element.innerHTML = '';
+                const typeInterval = setInterval(() => {
+                    if (i < text.length) {
+                        element.innerHTML += text.charAt(i);
+                        terminal.scrollTop = terminal.scrollHeight;
+                        i++;
+                    } else {
+                        clearInterval(typeInterval);
+                    }
+                }, speed);
+            }, delay);
+        }
+
+        // INICIO DE LA SECUENCIA DE HACKEO
+        setTimeout(() => {
+            // Línea 1 - Detección inicial
+            addLine('<span class="prompt">root@kali:~#</span> <span class="command">nmap -sS 192.168.1.*</span>', 500);
+            
+            setTimeout(() => {
+                addLine('<span class="output">Scanning network... Found 8 hosts</span>', 800);
+                addLine('<span class="output">Target identified: 192.168.1.45 (Android/iOS Device)</span>', 1200);
+                
+                // Línea 2 - Explotación
+                addLine('<span class="prompt">root@kali:~#</span> <span class="command">msfconsole -q</span>', 1800);
+                addLine('<span class="output">Metasploit initialized...</span>', 2200);
+                addLine('<span class="output">Using exploit android/browser/stagefright</span>', 2600);
+                
+                // Barras de progreso
+                const progress1 = document.createElement('div');
+                progress1.innerHTML = '<div>Exploiting vulnerability...</div><div class="progress-bar"><div class="progress-fill" id="progress1"></div></div>';
+                terminal.appendChild(progress1);
+                
+                setTimeout(() => {
+                    document.getElementById('progress1').style.width = '100%';
+                }, 1000);
+                
+                // Línea 3 - Acceso conseguido
+                setTimeout(() => {
+                    addLine('<span class="success">[+] Exploit successful: Session 1 opened</span>', 1500);
+                    addLine('<span class="prompt">meterpreter></span> <span class="command">dump_contacts</span>', 2000);
+                    
+                    // Simulación de datos reales
+                    setTimeout(() => {
+                        addLine('<span class="output">Extracting contact list...</span>', 800);
+                        addLine('<span class="output">✓ Keila portillo Maldonado: 56 3581 4467</span>', 300);
+                        addLine('<span class="output">✓ Dalia Maldonado Peralta: 435 106 41 13</span>', 300);
+                        addLine('<span class="output">✓ Estrella portillo Maldonado: 435 106 8850</span>', 300);
+                        addLine('<span class="output">✓ Athalia portillo Maldonado: +34 634 567 890</span>', 300);
+                        addLine('<span class="success">[+] 147 contacts extracted successfully</span>', 500);
+                        
+                        // Acceso a fotos
+                        addLine('<span class="prompt">meterpreter></span> <span class="command">download /sdcard/DCIM</span>', 1500);
+                        addLine('<span class="output">Downloading photos...</span>', 800);
+                        
+                        const progress2 = document.createElement('div');
+                        progress2.innerHTML = '<div>Transferring files...</div><div class="progress-bar"><div class="progress-fill" id="progress2"></div></div>';
+                        terminal.appendChild(progress2);
+                        
+                        setTimeout(() => {
+                            document.getElementById('progress2').style.width = '100%';
+                            addLine('<span class="success">[+] 284 photos downloaded</span>', 800);
+                            
+                            // Acceso a mensajes
+                            addLine('<span class="prompt">meterpreter></span> <span class="command">dump_sms</span>', 1500);
+                            addLine('<span class="output">Reading SMS database...</span>', 800);
+                            addLine('<span class="output">✓ WhatsApp code: 548-321</span>', 400);
+                            addLine('<span class="output">✓ Bank verification: 7890</span>', 400);
+                            addLine('<span class="critical">[!] 2FA codes captured</span>', 600);
+                            
+                            // Ventana de alerta flotante
+                            setTimeout(() => {
+                                const alertWindow = document.createElement('div');
+                                alertWindow.className = 'floating-window';
+                                alertWindow.style.top = '100px';
+                                alertWindow.style.right = '50px';
+                                alertWindow.innerHTML = '<div class="critical">⚠ CRITICAL ALERT</div><div>Device fully compromised</div><div>All data exfiltrated</div>';
+                                document.body.appendChild(alertWindow);
+                                
+                                // Mensaje final de ransomware
+                                setTimeout(() => {
+                                    addLine('<span class="critical">[!!!] ENCRYPTING DEVICE FILES [!!!]</span>', 1000);
+                                    addLine('<span class="critical">All your data has been encrypted</span>', 800);
+                                    addLine('<span class="critical">To decrypt send 0.5 BTC to: bc1qxy2kgdygjrsqtzq2n0yrf...</span>', 1200);
+                                    
+                                    // El giro final - Es broma
+                                    setTimeout(() => {
+                                        addLine('', 1000);
+                                        addLine('', 1000);
+                                        addLine('<span class="success">... ... ...</span>', 800);
+                                        addLine('<span class="success">... ... ...</span>', 800);
+                                        addLine('<span class="success">¿Te asusté? 😈</span>', 1000);
+                                        addLine('<span class="success">¡ES UNA BROMA! 🤣</span>', 800);
+                                        addLine('<span class="output">Tu dispositivo está completamente seguro</span>', 600);
+                                        addLine('<span class="output">No se ha accedido a ningún dato real</span>', 600);
+                                        addLine('<span class="output">✅ Broma creada con fines humorísticos ✅</span>', 600);
+                                        addLine('<span class="output">🎯 Eres un buen deportista 🎯</span>', 600);
+                                        
+                                    }, 2000);
+                                    
+                                }, 3000);
+                                
+                            }, 2500);
+                            
+                        }, 2000);
+                        
+                    }, 1500);
+                    
+                }, 2000);
+                
+            }, 1500);
+            
+        }, 1000);
+
+        // Efectos de sonido simulados (opcional)
+        setTimeout(() => {
+            terminal.style.boxShadow = '0 0 50px red';
+            setTimeout(() => terminal.style.boxShadow = 'none', 300);
+        }, 5000);
+        
+        setTimeout(() => {
+            document.body.style.background = '#110000';
+            setTimeout(() => document.body.style.background = '#000', 500);
+        }, 7000);
+    </script>
+</body>
+</html>
